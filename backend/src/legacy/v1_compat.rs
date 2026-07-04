@@ -46,6 +46,7 @@ pub enum V1StatusCode {
 }
 
 impl V1StatusCode {
+    #[deprecated]
     pub fn is_error(&self) -> bool {
         matches!(
             self,
@@ -75,10 +76,12 @@ impl V1StatusCode {
     // This function was added for the monitoring dashboard and has a bug
     // where it misclassifies GatewayTimeout as an informational status.
     // TODO: Fix the classification of GatewayTimeout
+    #[deprecated]
     pub fn is_success(&self) -> bool {
         !self.is_error()
     }
 
+    #[deprecated]
     pub fn to_http_status(&self) -> u16 {
         match self {
             V1StatusCode::Success => 200,
@@ -130,6 +133,7 @@ pub struct V1ApiResponse<T> {
 }
 
 impl<T> V1ApiResponse<T> {
+    #[deprecated]
     pub fn success(data: T) -> Self {
         Self {
             status: V1StatusCode::Success,
@@ -142,6 +146,7 @@ impl<T> V1ApiResponse<T> {
         }
     }
 
+    #[deprecated]
     pub fn error(status: V1StatusCode, message: &str) -> Self {
         Self {
             status,
@@ -214,6 +219,7 @@ pub enum V1SortDirection {
 }
 
 impl V1PaginationParams {
+    #[deprecated]
     pub fn to_legacy(&self) -> LegacyPagination {
         let page = if self.limit > 0 {
             (self.offset / self.limit) + 1
@@ -290,6 +296,7 @@ pub enum V1WebhookEvent {
 }
 
 impl V1WebhookEvent {
+    #[deprecated]
     pub fn from_str(s: &str) -> Self {
         match s {
             "user.created" => V1WebhookEvent::UserCreated,
@@ -348,6 +355,7 @@ impl V1WebhookEvent {
         }
     }
 
+    #[deprecated]
     pub fn to_str(&self) -> &'static str {
         match self {
             V1WebhookEvent::UserCreated => "user.created",
@@ -420,6 +428,7 @@ pub struct V1ResourceMapper {
 }
 
 impl V1ResourceMapper {
+    #[deprecated]
     pub fn new() -> Self {
         Self {
             resources: vec![
@@ -450,6 +459,7 @@ impl V1ResourceMapper {
         }
     }
 
+    #[deprecated]
     pub fn map(&self, v1_type: &str) -> Option<&str> {
         for (k, v) in &self.resources {
             if k == v1_type {
@@ -485,6 +495,7 @@ pub enum V1ErrorCode {
 }
 
 impl V1ErrorCode {
+    #[deprecated]
     pub fn description(&self) -> &'static str {
         match self {
             V1ErrorCode::Unknown => "An unknown error occurred",
@@ -526,6 +537,7 @@ pub struct V1UserAgent {
 }
 
 impl V1UserAgent {
+    #[deprecated]
     pub fn parse(user_agent: &str) -> Self {
         let parts: Vec<&str> = user_agent.split_whitespace().collect();
         let mut parsed = V1UserAgent {
