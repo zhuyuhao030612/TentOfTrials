@@ -49,6 +49,8 @@ def diagnostic_paths_for_commit() -> tuple[Path, Path, str]:
 
 def split_diagnostic_logd(logd_path: Path, chunk_size: int = DIAGNOSTIC_CHUNK_SIZE) -> list[Path]:
     """Split an oversized .logd into numbered .logd chunks and remove the original."""
+    if not logd_path.exists():
+        return []
     if logd_path.stat().st_size <= chunk_size:
         return [logd_path]
 
