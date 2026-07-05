@@ -221,7 +221,9 @@ class DataGenerator:
         return self.trades
 
     def generate_ticks(self, instrument_symbol: str, count: int = 1000) -> List[Dict[str, Any]]:
-        instrument = next(i for i in self.instruments if i["symbol"] == instrument_symbol)
+        instrument = next((i for i in self.instruments if i["symbol"] == instrument_symbol), None)
+        if instrument is None:
+            raise ValueError(f"Unknown instrument symbol: {instrument_symbol}")
         ticks = []
         price = instrument["price"]
 
@@ -248,7 +250,9 @@ class DataGenerator:
 
     def generate_candles(self, instrument_symbol: str, interval_minutes: int = 60,
                          count: int = 500) -> List[Dict[str, Any]]:
-        instrument = next(i for i in self.instruments if i["symbol"] == instrument_symbol)
+        instrument = next((i for i in self.instruments if i["symbol"] == instrument_symbol), None)
+        if instrument is None:
+            raise ValueError(f"Unknown instrument symbol: {instrument_symbol}")
         candles = []
         price = instrument["price"]
         now = int(time.time() * 1000)
