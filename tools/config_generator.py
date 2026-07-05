@@ -25,6 +25,7 @@ import argparse
 import json
 import os
 import sys
+from copy import deepcopy
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -172,14 +173,36 @@ SENSITIVE_KEYS = [
 ]
 
 
-def merge_config(base: Dict, override: Dict) -> Dict:
-    result = dict(base)
-    for key, value in override.items():
-        if key in result and isinstance(result[key], dict) and isinstance(value, dict):
-            result[key] = merge_config(result[key], value)
+def deep_merge(base: dict, override: dict) -> dict:
+    """
+    Return a deep-merged copy of base and override.
+
+    Override values take precedence. Nested dictionaries are merged
+    recursively, while non-dictionary values are replaced directly.
+
+    Example:
+        >>> deep_merge(
+        ...     {"database": {"host": "localhost", "port": 5432}, "debug": False},
+        ...     {"database": {"port": 5433}, "debug": True}
+        ... )
+        {'database': {'host': 'localhost', 'port': 5433}, 'debug': True}
+    """
+    result = deepcopy(base)
+
+    for key, override_value in override.items():
+        base_value = result.get(key)
+
+        if isinstance(base_value, dict) and isinstance(override_value, dict):
+            result[key] = deep_merge(base_value, override_value)
         else:
-            result[key] = value
+            result[key] = deepcopy(override_value)
+
     return result
+
+
+def merge_config(base: Dict, override: Dict) -> Dict:
+    """Backward-compatible wrapper for canonical deep configuration merging."""
+    return deep_merge(base, override)
 
 
 def generate_config(env: str, overrides: Optional[Dict] = None) -> Dict:
